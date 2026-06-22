@@ -1,711 +1,700 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VetPanel · Guía Estándar de Desarrollo</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Estándar de Desarrollo · Equipo Frontend</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- ============================================================
+       LIBRERÍAS (coherentes con el resto del proyecto)
+       - Bootstrap 5.3 .... diseño y maquetación
+       - Bootstrap Icons .. iconografía (familia oficial de Bootstrap)
+       - SweetAlert2 ...... notificaciones del sistema
+       ============================================================ -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
-<style>
-/* ============================================================ TOKENS */
-:root{
-  --bg:#ffffff;
-  --bg-soft:#f6f9f8;
-  --ink:#10211f;
-  --ink-soft:#566b68;
-  --ink-faint:#8a9b98;
-  --line:#e6edeb;
+  <!-- ============================================================
+       CSS PERSONALIZADO MÍNIMO
+       Solo lo que Bootstrap no resuelve: sidebar pegajoso,
+       resaltado del menú activo y el estilo de los bloques de código.
+       ============================================================ -->
+  <style>
+    :root {
+      --accent: #4f46e5;          /* Indigo de acento para la doc */
+      --accent-soft: #eef2ff;
+      --code-bg: #0f172a;         /* Fondo oscuro de los <pre> */
+      --code-fg: #e2e8f0;
+    }
 
-  --primary:#0f8b7e;
-  --primary-dark:#0b6c62;
-  --primary-soft:#e3f3f0;
+    /* Desplazamiento suave y compensación por la navbar fija */
+    html { scroll-behavior: smooth; scroll-padding-top: 4.75rem; }
+    body { background-color: #f8f9fa; }
 
-  /* Roles */
-  --d:#0f8b7e;  --d-soft:#e3f3f0; --d-ink:#0b6c62;   /* Desarrollador del Diseño */
-  --f:#b5710e;  --f-soft:#f8ecd6; --f-ink:#8a5408;   /* Desarrollador de Funcionalidad */
+    /* Las secciones dejan espacio bajo la navbar al hacer scroll/anclas */
+    section[id] { scroll-margin-top: 4.75rem; }
 
-  --code-bg:#0f1b1a;
-  --code-line:#21302e;
+    /* ---- Menú lateral de navegación ---- */
+    .doc-sidebar {
+      position: sticky;
+      top: 4.75rem;
+      max-height: calc(100vh - 5.5rem);
+      overflow-y: auto;
+    }
+    .doc-sidebar .nav-link {
+      color: #475569;
+      border-left: 3px solid transparent;
+      border-radius: 0;
+      padding: 0.4rem 0.85rem;
+      font-size: 0.92rem;
+    }
+    .doc-sidebar .nav-link:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    /* .active la coloca el Scrollspy de Bootstrap automáticamente */
+    .doc-sidebar .nav-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      font-weight: 600;
+    }
 
-  --radius:14px;
-  --shadow:0 10px 30px rgba(14,42,40,.08);
-  --shadow-lg:0 24px 60px rgba(14,42,40,.16);
+    /* ---- Numeración de secciones ---- */
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2rem; height: 2rem;
+      border-radius: 0.5rem;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      flex: 0 0 auto;
+    }
 
-  --font-head:"Plus Jakarta Sans",system-ui,sans-serif;
-  --font-body:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    /* ---- Tarjetas de código tipo editor ---- */
+    .code-card {
+      border-radius: 0.6rem;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+    }
+    .code-card__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 0.45rem 0.9rem;
+      font-family: SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+    .code-card pre {
+      margin: 0;
+      background: var(--code-bg);
+      padding: 1rem 1.1rem;
+      overflow-x: auto;
+    }
+    .code-card code {
+      color: var(--code-fg);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      white-space: pre;
+    }
+    .btn-copy {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 0.35rem;
+      font-size: 0.72rem;
+      padding: 0.1rem 0.55rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-copy:hover { background: #334155; color: #fff; }
 
-  --topbar-h:60px;
-}
-*{box-sizing:border-box;}
-html{scroll-behavior:smooth;}
-body{margin:0;font-family:var(--font-body);color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-wrap:break-word;}
-a{color:inherit;}
-p,li{overflow-wrap:break-word;}
-
-/* ============================================================ TOP BAR */
-.topbar{
-  position:sticky;top:0;z-index:30;height:var(--topbar-h);
-  display:flex;align-items:center;justify-content:space-between;padding:0 22px;
-  background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(10px);
-  border-bottom:1px solid var(--line);
-}
-.brand{display:flex;align-items:center;gap:11px;font-family:var(--font-head);}
-.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--primary);display:grid;place-items:center;font-size:17px;}
-.brand-name{font-weight:800;font-size:16px;letter-spacing:-.01em;}
-.brand-sub{font-size:12px;color:var(--ink-faint);margin-left:2px;}
-.topbar-meta{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-soft);}
-.pill-version{font-family:var(--font-mono);font-size:11.5px;font-weight:500;background:var(--bg-soft);border:1px solid var(--line);padding:4px 9px;border-radius:999px;color:var(--ink-soft);}
-
-/* ============================================================ SHELL */
-.shell{display:grid;grid-template-columns:272px minmax(0,1fr);max-width:1280px;margin:0 auto;min-width:0;}
-.sidenav{position:sticky;top:var(--topbar-h);align-self:start;height:calc(100vh - var(--topbar-h));overflow-y:auto;padding:30px 18px 40px;border-right:1px solid var(--line);}
-.nav-group-label{font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint);padding:0 12px;margin:0 0 10px;}
-.nav-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;font-size:14px;font-weight:500;color:var(--ink-soft);text-decoration:none;margin-bottom:2px;border-left:2px solid transparent;transition:background .14s ease,color .14s ease;}
-.nav-link:hover{background:var(--bg-soft);color:var(--ink);}
-.nav-link.active{background:var(--primary-soft);color:var(--primary-dark);font-weight:600;}
-.nav-num{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);width:18px;text-align:center;}
-.nav-link.active .nav-num{color:var(--primary);}
-
-/* ============================================================ DOC */
-.doc{padding:46px 56px 120px;max-width:880px;min-width:0;}
-section{scroll-margin-top:calc(var(--topbar-h) + 24px);}
-section + section{margin-top:66px;}
-.eyebrow{font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--primary);margin:0 0 10px;}
-h1{font-family:var(--font-head);font-weight:800;letter-spacing:-.025em;font-size:40px;line-height:1.1;margin:0 0 14px;}
-h2{font-family:var(--font-head);font-weight:700;letter-spacing:-.02em;font-size:26px;line-height:1.2;margin:0 0 8px;}
-h3{font-family:var(--font-head);font-weight:700;font-size:17px;margin:28px 0 8px;}
-.lead{font-size:17.5px;color:var(--ink-soft);margin:0 0 8px;}
-p{margin:0 0 14px;}
-.doc strong{font-weight:600;color:var(--ink);}
-ul.prose{margin:0 0 14px;padding-left:20px;color:var(--ink-soft);}
-ul.prose li{margin-bottom:8px;}
-ul.prose li strong{color:var(--ink);}
-code:not(pre code){font-family:var(--font-mono);font-size:.85em;background:var(--bg-soft);border:1px solid var(--line);padding:1.5px 6px;border-radius:6px;color:var(--primary-dark);overflow-wrap:anywhere;}
-
-/* ============================================================ CHIPS / CALLOUTS */
-.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;font-family:var(--font-head);padding:3px 10px;border-radius:999px;white-space:nowrap;}
-.chip.d{background:var(--d-soft);color:var(--d-ink);}
-.chip.f{background:var(--f-soft);color:var(--f-ink);}
-.chip-dot{width:7px;height:7px;border-radius:50%;}
-.chip.d .chip-dot{background:var(--d);}
-.chip.f .chip-dot{background:var(--f);}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin:22px 0 0;}
-
-.callout{border:1px solid var(--line);border-left:3px solid var(--primary);background:var(--bg-soft);border-radius:0 12px 12px 0;padding:14px 18px;margin:20px 0;font-size:14.5px;color:var(--ink-soft);}
-.callout strong{color:var(--ink);}
-.callout.warn{border-left-color:var(--f);background:var(--f-soft);}
-.callout.warn strong{color:var(--f-ink);}
-
-/* ============================================================ DIAGRAMA DE CAPAS */
-.layers{margin:26px 0 8px;}
-.layer{border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;background:var(--bg);box-shadow:var(--shadow);}
-.layer.d{border-top:3px solid var(--d);}
-.layer.f{border-top:3px solid var(--f);}
-.layer h4{font-family:var(--font-head);font-size:15px;margin:8px 0 6px;}
-.layer p{font-size:13.5px;color:var(--ink-soft);margin:0;}
-.layer-bridge{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 0;}
-.layer-bridge .bridge-pill{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--primary-dark);background:var(--primary-soft);border:1px dashed var(--primary);padding:8px 16px;border-radius:999px;text-align:center;}
-.bridge-line{flex:1;height:1px;background:var(--line);max-width:60px;}
-
-/* ============================================================ CONCEPT CARDS */
-.concepts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0;}
-.concept{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);}
-.concept .c-n{font-family:var(--font-mono);font-size:12px;font-weight:600;color:#fff;background:var(--ink);width:24px;height:24px;border-radius:7px;display:grid;place-items:center;margin-bottom:10px;}
-.concept h4{font-family:var(--font-head);font-size:14px;margin:0 0 4px;}
-.concept p{font-size:12.5px;color:var(--ink-soft);margin:0;}
-
-/* ============================================================ COMPARACIÓN 2 COL */
-.compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0;}
-.compare .col{border:1px solid var(--line);border-radius:12px;overflow:hidden;}
-.compare .col-head{padding:12px 16px;font-family:var(--font-head);font-weight:700;font-size:14px;border-bottom:1px solid var(--line);}
-.compare .col.elem .col-head{background:var(--primary-soft);color:var(--primary-dark);}
-.compare .col.obj .col-head{background:#f0eafc;color:#5b3aa6;}
-.compare .col-body{padding:14px 16px;font-size:13.5px;color:var(--ink-soft);}
-.compare .col-body p{margin:0 0 10px;}
-.compare .col-body p:last-child{margin:0;}
-.compare code{overflow-wrap:anywhere;}
-
-/* ============================================================ TABLAS */
-.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);margin:22px 0;}
-table.dict{width:100%;border-collapse:collapse;min-width:560px;font-size:13.5px;}
-table.dict thead th{text-align:left;font-family:var(--font-head);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-soft);background:var(--bg-soft);padding:12px 16px;border-bottom:1px solid var(--line);}
-table.dict tbody td{padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top;}
-table.dict tbody tr:last-child td{border-bottom:none;}
-table.dict tbody tr:hover{background:var(--bg-soft);}
-table.dict td code{font-family:var(--font-mono);font-size:12px;background:#0f1b1a;color:#7fe3d4;border:none;padding:3px 8px;border-radius:6px;white-space:nowrap;}
-table.dict td.muted{color:var(--ink-soft);}
-
-/* ============================================================ ROLES */
-.resp-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:24px 0;}
-.resp{border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;background:var(--bg);}
-.resp.d{border-top:3px solid var(--d);}
-.resp.f{border-top:3px solid var(--f);}
-.resp-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
-.resp-head h3{margin:0;font-size:16px;}
-.resp ul{margin:0;padding-left:18px;font-size:14px;color:var(--ink-soft);}
-.resp li{margin-bottom:8px;}
-.resp li strong{color:var(--ink);}
-
-/* ============================================================ CÓDIGO */
-.code{position:relative;background:var(--code-bg);border-radius:12px;margin:18px 0;overflow:hidden;border:1px solid var(--code-line);max-width:100%;}
-.code-head{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;border-bottom:1px solid var(--code-line);}
-.code-lang{font-family:var(--font-mono);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#6f938c;}
-.code-copy{font-family:var(--font-body);font-size:12px;font-weight:500;background:transparent;border:1px solid var(--code-line);color:#9fc2ba;padding:4px 11px;border-radius:7px;cursor:pointer;transition:all .14s ease;}
-.code-copy:hover{background:#1a2a28;color:#cfeae3;}
-.code-copy.done{color:#7fe3d4;border-color:#1f4b44;}
-pre{margin:0;overflow-x:auto;}
-pre code{display:block;font-family:var(--font-mono);font-size:13px;line-height:1.75;color:#d6e3e0;padding:16px 18px;}
-.tok-c{color:#5e8a82;font-style:italic;}
-.tok-s{color:#e8b06a;}
-.tok-k{color:#5ec8b8;}
-.tok-n{color:#c9a8ff;}
-.tok-t{color:#5ec8b8;}
-.tok-a{color:#9fc2ba;}
-.tok-o{color:#6f938c;}
-
-/* ============================================================ FOOT */
-.doc-foot{margin-top:80px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-faint);}
-
-/* ============================================================ RESPONSIVE */
-@media (max-width:980px){
-  .shell{grid-template-columns:minmax(0,1fr);}
-  .sidenav{position:sticky;top:var(--topbar-h);height:auto;border-right:none;border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);z-index:20;}
-  .nav-group-label{display:none;}
-  .nav-link{margin-bottom:0;border-left:none;white-space:nowrap;padding:8px 12px;}
-  .nav-link.active{border-left:none;}
-  .doc{padding:34px 24px 100px;}
-  h1{font-size:32px;}
-  .concepts{grid-template-columns:1fr;}
-  .compare,.resp-grid{grid-template-columns:1fr;}
-}
-@media (max-width:520px){
-  .topbar{padding:0 14px;}
-  .brand-sub,.topbar-meta span:first-child{display:none;}
-  .doc{padding:28px 16px 90px;}
-  h1{font-size:26px;}
-  h2{font-size:21px;}
-}
-@media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important;}}
-</style>
+    /* Pequeño "chip" para los IDs en el texto */
+    code.id-chip {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.1rem 0.4rem;
+      border-radius: 0.35rem;
+      font-weight: 600;
+    }
+  </style>
 </head>
-<body>
 
-<!-- ============================= TOP BAR ============================= -->
-<header class="topbar">
-  <div class="brand">
-    <span class="brand-mark">🐾</span>
-    <span>
-      <span class="brand-name">VetPanel</span>
-      <span class="brand-sub">Guía Estándar</span>
-    </span>
-  </div>
-  <div class="topbar-meta">
-    <span>Metodología de desarrollo</span>
-    <span class="pill-version">v1.0 · estándar</span>
-  </div>
-</header>
+<body data-bs-spy="scroll" data-bs-target="#docNav" data-bs-offset="120" tabindex="0">
 
-<div class="shell">
+  <!-- ============================================================
+       NAVBAR SUPERIOR (fija)
+       ============================================================ -->
+  <nav class="navbar navbar-dark bg-dark fixed-top shadow-sm">
+    <div class="container-fluid">
+      <!-- Botón hamburguesa: solo aparece en móvil para abrir el menú -->
+      <button class="navbar-toggler d-md-none border-0 me-2" type="button"
+              data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu"
+              aria-controls="sidebarMenu" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
 
-  <!-- ========================= NAV LATERAL ========================= -->
-  <aside class="sidenav" id="sidenav">
-    <p class="nav-group-label">Guía</p>
-    <a class="nav-link" href="#intro"><span class="nav-num">·</span> Introducción</a>
-    <a class="nav-link" href="#filosofia"><span class="nav-num">01</span> Filosofía de desarrollo</a>
-    <a class="nav-link" href="#contrato"><span class="nav-num">02</span> Contrato global de IDs</a>
-    <a class="nav-link" href="#datos"><span class="nav-num">03</span> Manejo de datos</a>
-    <a class="nav-link" href="#roles"><span class="nav-num">04</span> Roles y responsabilidades</a>
-    <a class="nav-link" href="#escalabilidad"><span class="nav-num">05</span> Escalabilidad del modelo</a>
-  </aside>
+      <span class="navbar-brand mb-0 h1">
+        <i class="bi bi-journal-code text-info me-2"></i>
+        Guía Estándar de Desarrollo
+      </span>
 
-  <!-- ========================= CONTENIDO ========================= -->
-  <main class="doc">
+      <span class="navbar-text text-white-50 d-none d-lg-inline">
+        v1.0 · Equipo Frontend
+      </span>
+    </div>
+  </nav>
 
-    <!-- ---------------- INTRO ---------------- -->
-    <section id="intro">
-      <p class="eyebrow">Estándar de equipo</p>
-      <h1>Guía Estándar de Desarrollo</h1>
-      <p class="lead">
-        El método con el que construiremos <strong>todos</strong> los módulos de la
-        aplicación —Veterinarios, Mascotas, Citas, Inventario— bajo las mismas reglas.
-        Aprende esto una vez y sabrás trabajar en cualquier módulo.
-      </p>
-      <p>
-        La idea de fondo es separar cada módulo en <strong>dos capas independientes</strong>,
-        operadas por dos roles, que se comunican únicamente a través de un
-        <strong>contrato</strong> de tres piezas: el <strong>Diccionario de IDs</strong>,
-        la <strong>estructura del objeto</strong> y la firma de
-        <code>renderizarTabla(array)</code>. Mientras nadie rompa ese contrato, ambos
-        avanzan en paralelo sin pisarse.
-      </p>
-      <div class="legend">
-        <span class="chip d"><span class="chip-dot"></span> Desarrollador del Diseño · capa visual</span>
-        <span class="chip f"><span class="chip-dot"></span> Desarrollador de Funcionalidad · capa lógica</span>
-      </div>
-    </section>
+  <!-- ============================================================
+       CUERPO: menú lateral + contenido
+       ============================================================ -->
+  <div class="container-fluid" style="margin-top: 4.5rem;">
+    <div class="row">
 
-    <!-- ---------------- 01 · FILOSOFÍA ---------------- -->
-    <section id="filosofia">
-      <p class="eyebrow">01 — Principios</p>
-      <h2>Filosofía de desarrollo del proyecto</h2>
-      <p>
-        Cada módulo se divide <strong>estrictamente</strong> en dos capas. No es una
-        sugerencia: es la regla que hace posible el trabajo paralelo y que el código de
-        módulos futuros se sienta idéntico al de hoy.
-      </p>
-
-      <div class="layers">
-        <div class="layer d">
-          <span class="chip d"><span class="chip-dot"></span> Desarrollador del Diseño</span>
-          <h4>🎨 Capa de Presentación</h4>
-          <p>HTML semántico, estilos y la función <code>renderizarTabla(array)</code> que dibuja los datos en pantalla. Es dueño de <em>cómo se ve</em>.</p>
-        </div>
-
-        <div class="layer-bridge">
-          <span class="bridge-line"></span>
-          <span class="bridge-pill">📜 CONTRATO · IDs + objeto + renderizarTabla()</span>
-          <span class="bridge-line"></span>
-        </div>
-
-        <div class="layer f">
-          <span class="chip f"><span class="chip-dot"></span> Desarrollador de Funcionalidad</span>
-          <h4>⚙️ Capa de Lógica</h4>
-          <p>Eventos, validación, construcción de objetos y mutaciones del array global (push / update / delete). Es dueño de <em>cómo se comporta</em>.</p>
-        </div>
-      </div>
-
-      <h3>¿Cómo trabajan el mismo archivo sin pisarse?</h3>
-      <p>Tres reglas simples lo garantizan:</p>
-      <ul class="prose">
-        <li><strong>Editan capas distintas.</strong> Diseño toca el HTML/CSS y la función de render; Funcionalidad toca su propio bloque de lógica. Nunca la misma línea.</li>
-        <li><strong>El HTML se congela primero.</strong> Diseño define la estructura y publica el Diccionario de IDs <em>antes</em> de que Funcionalidad escriba su lógica. A partir de ahí, los IDs no se renombran sin avisar.</li>
-        <li><strong>Se comunican por contrato, no por archivos.</strong> Funcionalidad no necesita leer el CSS ni entender la maqueta: solo conoce los IDs, la forma del objeto y que existe <code>renderizarTabla()</code>.</li>
-      </ul>
-
-      <p>Cuando todo vive en un mismo archivo, se delimita el territorio con comentarios de zona:</p>
-      <div class="code" data-lang="js">
-<pre><code class="lang-js">/* ============================================================
-   ZONA DISEÑO · Desarrollador del Diseño
-   HTML (arriba) · estilos · renderizarTabla() · array global
-   ============================================================ */
-
-/* ============================================================
-   ZONA FUNCIONALIDAD · Desarrollador de Funcionalidad
-   Eventos · validación · push/update/delete · refresco de vista
-   ============================================================ */</code></pre>
-      </div>
-
-      <div class="concepts">
-        <div class="concept"><span class="c-n">1</span><h4>Diccionario de IDs</h4><p>El puente. Nombres de elementos congelados que ambos respetan.</p></div>
-        <div class="concept"><span class="c-n">2</span><h4>Estructura del objeto</h4><p>Las propiedades exactas del dato. Igual en ambas capas.</p></div>
-        <div class="concept"><span class="c-n">3</span><h4>renderizarTabla()</h4><p>La función que Diseño escribe y Funcionalidad invoca tras cada cambio.</p></div>
-      </div>
-    </section>
-
-    <!-- ---------------- 02 · CONTRATO DE IDs ---------------- -->
-    <section id="contrato">
-      <p class="eyebrow">02 — El puente</p>
-      <h2>El Contrato Global de IDs</h2>
-      <p>
-        El <strong>Diccionario de IDs</strong> es el canal de comunicación entre las dos
-        capas. Diseño escribe estos identificadores en el HTML; Funcionalidad los usa para
-        enganchar eventos y leer valores —<strong>sin importar de qué módulo se trate</strong>.
-      </p>
-
-      <h3>Convención: SCREAMING_SNAKE_CASE y semántica</h3>
-      <p>
-        Todos los IDs de elementos van en <strong>MAYÚSCULAS con guion bajo</strong>
-        (<code>SCREAMING_SNAKE_CASE</code>) siguiendo el patrón semántico
-        <code>MODULO_TIPO_DESCRIPCION</code>. El prefijo del módulo evita choques entre
-        Veterinarios, Mascotas o Citas.
-      </p>
-      <div class="table-scroll">
-        <table class="dict">
-          <thead><tr><th>Parte</th><th>Significado</th><th>Ejemplos</th></tr></thead>
-          <tbody>
-            <tr><td class="muted">MODULO</td><td>A qué módulo pertenece</td><td><code>VET</code> · <code>MASCOTAS</code> · <code>CITAS</code></td></tr>
-            <tr><td class="muted">TIPO</td><td>Qué clase de elemento es</td><td><code>BTN</code> · <code>INPUT</code> · <code>SELECT</code> · <code>TABLA</code> · <code>DRAWER</code></td></tr>
-            <tr><td class="muted">DESCRIPCION</td><td>Su función concreta</td><td><code>AGREGAR</code> · <code>NOMBRE</code> · <code>GUARDAR</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <h3>El diccionario como objeto · única fuente de verdad</h3>
-      <p>
-        En la práctica, los IDs no se escriben “a mano” por todos lados. Se centralizan en
-        un objeto que ambas capas referencian. Si un ID cambia, se cambia <strong>en un
-        solo lugar</strong>.
-      </p>
-      <div class="code" data-lang="js">
-<pre><code class="lang-js">// Diccionario del módulo Veterinarios · lo publica el Dev del Diseño
-const VET_IDS = {
-  BTN_AGREGAR:         "VET_BTN_AGREGAR",
-  TABLA_BODY:          "VET_TABLA_BODY",
-  DRAWER:              "VET_DRAWER",
-  OVERLAY:             "VET_OVERLAY",
-  DRAWER_TITULO:       "VET_DRAWER_TITULO",
-  FORM:                "VET_FORM",
-  INPUT_ID:            "VET_INPUT_ID",          // campo oculto (modo editar)
-  INPUT_NOMBRE:        "VET_INPUT_NOMBRE",
-  SELECT_ESPECIALIDAD: "VET_SELECT_ESPECIALIDAD",
-  INPUT_LICENCIA:      "VET_INPUT_LICENCIA",
-  INPUT_TELEFONO:      "VET_INPUT_TELEFONO",
-  BTN_GUARDAR:         "VET_BTN_GUARDAR",
-  BTN_CANCELAR:        "VET_BTN_CANCELAR",
-  BTN_CERRAR:          "VET_BTN_CERRAR"
-};</code></pre>
-      </div>
-
-      <h3>Cómo se mapea: HTML ⇄ eventos</h3>
-      <p>El <strong>Diseño</strong> coloca el ID en la etiqueta. La <strong>Funcionalidad</strong>
-        lo recupera por el diccionario y le aplica comportamiento. Ninguno necesita ver el
-        código del otro.</p>
-      <div class="code" data-lang="html">
-<pre><code class="lang-html">&lt;!-- DISEÑO · escribe el ID semántico en el HTML --&gt;
-&lt;button id="VET_BTN_AGREGAR"&gt;Agregar Veterinario&lt;/button&gt;
-
-&lt;table id="VET_TABLA"&gt;
-  &lt;tbody id="VET_TABLA_BODY"&gt;&lt;!-- filas dinámicas --&gt;&lt;/tbody&gt;
-&lt;/table&gt;
-
-&lt;input id="VET_INPUT_NOMBRE" type="text" required /&gt;</code></pre>
-      </div>
-      <div class="code" data-lang="js">
-<pre><code class="lang-js">// FUNCIONALIDAD · engancha eventos y lee valores vía el diccionario
-document.getElementById(VET_IDS.BTN_AGREGAR)
-  .addEventListener("click", abrirDrawer);
-
-const nombre = document.getElementById(VET_IDS.INPUT_NOMBRE).value.trim();</code></pre>
-      </div>
-
-      <div class="callout">
-        <strong>Regla central:</strong> el ID del elemento HTML es <em>semántico y fijo</em>
-        (describe el elemento, no el dato). Es independiente del ID lógico de los objetos,
-        que veremos en la siguiente sección.
-      </div>
-    </section>
-
-    <!-- ---------------- 03 · MANEJO DE DATOS ---------------- -->
-    <section id="datos">
-      <p class="eyebrow">03 — Datos</p>
-      <h2>Manejo de datos y estructura de objetos</h2>
-      <p>
-        Aquí está el punto que más confusión causa en equipos nuevos: existen
-        <strong>dos tipos de “id”</strong> y no son lo mismo.
-      </p>
-
-      <div class="compare">
-        <div class="col elem">
-          <div class="col-head">🏷️ ID del elemento HTML</div>
-          <div class="col-body">
-            <p>Identifica un <strong>nodo del DOM</strong> (un botón, un input).</p>
-            <p>Lo escribe el Diseño, va en el atributo <code>id="..."</code>.</p>
-            <p>Es fijo, único en la página y <strong>semántico</strong>: <code>VET_INPUT_NOMBRE</code>.</p>
-            <p>No tiene nada que ver con la base de datos.</p>
+      <!-- =======================================================
+           MENÚ LATERAL DE NAVEGACIÓN
+           Usa offcanvas-md: en pantallas grandes es una columna
+           fija; en móvil se convierte en panel deslizable.
+           =======================================================  -->
+      <div class="col-md-3 col-lg-3 col-xl-2">
+        <div class="offcanvas-md offcanvas-start" tabindex="-1" id="sidebarMenu">
+          <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title">Contenido</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"
+                    data-bs-target="#sidebarMenu" aria-label="Cerrar"></button>
           </div>
-        </div>
-        <div class="col obj">
-          <div class="col-head">🔑 ID del objeto (dato)</div>
-          <div class="col-body">
-            <p>Identifica un <strong>registro de la base de datos</strong>.</p>
-            <p>Vive <em>dentro</em> del objeto: <code>{ id: 1, ... }</code>.</p>
-            <p>Es dinámico: cada veterinario tiene el suyo (1, 2, 3…).</p>
-            <p>En la tabla viaja en el atributo <code>data-id</code>.</p>
+
+          <div class="offcanvas-body p-0">
+            <nav id="docNav" class="doc-sidebar nav flex-column w-100 py-3">
+              <a class="nav-link" href="#filosofia">
+                <i class="bi bi-diagram-3 me-2"></i>1. Filosofía de desarrollo
+              </a>
+              <a class="nav-link" href="#contrato-ids">
+                <i class="bi bi-table me-2"></i>2. Documento central de IDs
+              </a>
+              <a class="nav-link" href="#estandares">
+                <i class="bi bi-braces-asterisk me-2"></i>3. Estándares de código
+              </a>
+              <a class="nav-link" href="#roles">
+                <i class="bi bi-people me-2"></i>4. Roles por módulo
+              </a>
+              <a class="nav-link" href="#empty-states">
+                <i class="bi bi-inboxes me-2"></i>5. Estados vacíos
+              </a>
+            </nav>
           </div>
         </div>
       </div>
 
-      <h3>Array global con datos quemados (mock data)</h3>
-      <p>
-        El Diseño inicializa el array con registros de ejemplo cuyas propiedades
-        <strong>coinciden con los campos de la base de datos</strong>. Así la vista tiene
-        contenido desde el primer render, sin esperar al backend.
-      </p>
-      <div class="code" data-lang="js">
-<pre><code class="lang-js">// Fuente de verdad única. Las claves = columnas de la BD.
-let veterinarios = [
-  { id: 1, nombre: "Dra. Ana López",    especialidad: "Cirugía",           licencia: "VET-10234", telefono: "7777-1122" },
-  { id: 2, nombre: "Dr. Mario Cáceres", especialidad: "Dermatología",      licencia: "VET-20891", telefono: "7012-3344" },
-  { id: 3, nombre: "Dra. Sofía Méndez", especialidad: "Animales exóticos", licencia: "VET-30457", telefono: "6688-9900" }
-];</code></pre>
-      </div>
+      <!-- =======================================================
+           CONTENIDO PRINCIPAL
+           =======================================================  -->
+      <main class="col-md-9 col-lg-9 col-xl-8 py-4 px-md-5">
 
-      <h3>Renderizar filas con <code>data-id</code></h3>
-      <p>
-        Cada botón de acción lleva el <strong>ID del objeto</strong> en <code>data-id</code>.
-        Ese es el hilo que conecta una fila visible con su registro en el array: cuando
-        Funcionalidad reciba un clic, sabrá exactamente qué objeto editar o eliminar.
-      </p>
-      <div class="code" data-lang="html">
-<pre><code class="lang-html">&lt;!-- Fila generada por renderizarTabla() · data-id = id del objeto --&gt;
-&lt;tr&gt;
-  &lt;td&gt;Dra. Ana López&lt;/td&gt;
-  &lt;td&gt;Cirugía&lt;/td&gt;
-  &lt;td&gt;
-    &lt;button class="accion" data-accion="editar"   data-id="1"&gt;Editar&lt;/button&gt;
-    &lt;button class="accion" data-accion="eliminar" data-id="1"&gt;Eliminar&lt;/button&gt;
-  &lt;/td&gt;
-&lt;/tr&gt;</code></pre>
-      </div>
-
-      <div class="callout">
-        <strong>Por qué se usa <code>data-id</code> y no un <code>id</code>:</strong> los botones de
-        Editar/Eliminar se repiten en cada fila. Un <code>id</code> debe ser único, así que no
-        sirve. La clase identifica <em>el tipo de botón</em> y <code>data-id</code> identifica
-        <em>el registro</em>.
-      </div>
-    </section>
-
-    <!-- ---------------- 04 · ROLES ---------------- -->
-    <section id="roles">
-      <p class="eyebrow">04 — Quién hace qué</p>
-      <h2>Roles y responsabilidades por módulo</h2>
-      <p>Reparto idéntico en cada módulo. Cada rol es dueño absoluto de su capa.</p>
-
-      <div class="resp-grid">
-        <div class="resp d">
-          <div class="resp-head">
-            <span class="chip d"><span class="chip-dot"></span> Diseño</span>
-            <h3>Capa de presentación</h3>
+        <!-- ---- Encabezado / introducción ---- -->
+        <header class="mb-5">
+          <p class="text-uppercase text-muted fw-semibold mb-1" style="letter-spacing:.08em;">
+            Documentación interna
+          </p>
+          <h1 class="fw-bold">Guía Estándar de Desarrollo</h1>
+          <p class="lead text-secondary">
+            Convenciones obligatorias para construir <strong>todos los módulos</strong>
+            de la aplicación (Veterinarios, Mascotas, etc.). El objetivo es que cualquier
+            módulo se vea, se lea y se mantenga exactamente igual, sin importar quién lo escriba.
+          </p>
+          <div class="alert alert-primary d-flex align-items-start" role="alert">
+            <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+            <div>
+              Este documento es la <strong>fuente única de verdad</strong> sobre el estilo de código.
+              Si una decisión técnica no está aquí, se discute con el Tech Lead antes de implementarla.
+            </div>
           </div>
+        </header>
+
+        <!-- ===================================================
+             SECCIÓN 1 — FILOSOFÍA DE DESARROLLO
+             =================================================== -->
+        <section id="filosofia" class="mb-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="section-num">1</span>
+            <h2 class="fw-bold mb-0">Filosofía de desarrollo del proyecto</h2>
+          </div>
+
+          <p>
+            Cada módulo de la aplicación se construye dividiéndolo estrictamente en
+            <strong>dos capas independientes</strong>, operadas por <strong>dos roles</strong>
+            distintos. Esta separación no es estética: es lo que nos permite trabajar en paralelo,
+            reducir conflictos en el repositorio y mantener una calidad homogénea entre módulos.
+          </p>
+
+          <div class="row g-3 my-3">
+            <div class="col-md-6">
+              <div class="card h-100 border-primary border-opacity-25">
+                <div class="card-body">
+                  <h5 class="card-title">
+                    <i class="bi bi-palette2 text-primary me-2"></i>
+                    Capa de Diseño
+                  </h5>
+                  <h6 class="text-muted">Desarrollador del Diseño</h6>
+                  <p class="card-text mb-0">
+                    Responsable de toda la <strong>vista</strong>: estructura HTML, maquetación
+                    y estilos con <strong>Bootstrap</strong>. No escribe lógica de negocio;
+                    entrega una interfaz estática pero completa, con todos los identificadores
+                    en su lugar.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card h-100 border-success border-opacity-25">
+                <div class="card-body">
+                  <h5 class="card-title">
+                    <i class="bi bi-gear-wide-connected text-success me-2"></i>
+                    Capa de Funcionalidad
+                  </h5>
+                  <h6 class="text-muted">Desarrollador de Funcionalidad</h6>
+                  <p class="card-text mb-0">
+                    Responsable de toda la <strong>lógica</strong> en JavaScript: leer datos,
+                    validar, manipular el array global y renderizar. No toca la maquetación;
+                    consume los identificadores que la capa de Diseño dejó listos.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mb-0">
+            El punto de unión entre ambas capas —el <em>contrato</em> que les permite trabajar
+            sin pisarse— es el <strong>Documento Central de IDs</strong>, que se explica a continuación.
+          </p>
+        </section>
+
+        <!-- ===================================================
+             SECCIÓN 2 — DOCUMENTO CENTRAL DE IDs
+             =================================================== -->
+        <section id="contrato-ids" class="mb-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="section-num">2</span>
+            <h2 class="fw-bold mb-0">El documento central de IDs (contrato de desarrollo)</h2>
+          </div>
+
+          <p>
+            El <strong>Diccionario de IDs</strong> es una hoja de cálculo en la nube
+            (Google Sheets / Excel Online) compartida con todo el equipo. Funciona como un
+            <strong>contrato vinculante</strong>: define el nombre exacto de cada identificador
+            que existirá en el HTML y, por lo tanto, el nombre exacto que la capa de
+            Funcionalidad usará para capturarlo desde JavaScript.
+          </p>
+
+          <p>
+            La convención de nombres es <strong>SCREAMING_SNAKE_CASE</strong> con el patrón
+            <code class="id-chip">MODULO_CAMPO_TIPO</code>. Esto hace que cualquier ID sea
+            autoexplicativo con solo leerlo: <code class="id-chip">VET_NOMBRE_INPUT</code>
+            es el input del nombre del módulo de Veterinarios.
+          </p>
+
+          <h6 class="fw-semibold mt-4">Ejemplo de mapeo (módulo Veterinarios)</h6>
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle bg-white">
+              <thead class="table-dark">
+                <tr>
+                  <th>Campo en Base de Datos</th>
+                  <th>Componente UI</th>
+                  <th>ID en el código</th>
+                  <th>Capa responsable</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>nombre</code></td>
+                  <td>Input de texto</td>
+                  <td><code class="id-chip">VET_NOMBRE_INPUT</code></td>
+                  <td><span class="badge text-bg-primary">Diseño</span></td>
+                </tr>
+                <tr>
+                  <td><code>especialidad</code></td>
+                  <td>Input de texto</td>
+                  <td><code class="id-chip">VET_ESPECIALIDAD_INPUT</code></td>
+                  <td><span class="badge text-bg-primary">Diseño</span></td>
+                </tr>
+                <tr>
+                  <td><code>telefono</code></td>
+                  <td>Input de teléfono</td>
+                  <td><code class="id-chip">VET_TELEFONO_INPUT</code></td>
+                  <td><span class="badge text-bg-primary">Diseño</span></td>
+                </tr>
+                <tr>
+                  <td>—</td>
+                  <td>Cuerpo de la tabla (&lt;tbody&gt;)</td>
+                  <td><code class="id-chip">VET_TABLA_BODY</code></td>
+                  <td><span class="badge text-bg-primary">Diseño</span></td>
+                </tr>
+                <tr>
+                  <td>—</td>
+                  <td>Botón guardar / agregar</td>
+                  <td><code class="id-chip">VET_GUARDAR_BTN</code></td>
+                  <td><span class="badge text-bg-primary">Diseño</span></td>
+                </tr>
+                <tr>
+                  <td>—</td>
+                  <td>Contenedor de estado vacío</td>
+                  <td><code class="id-chip">VET_EMPTY_STATE</code></td>
+                  <td><span class="badge text-bg-primary">Diseño</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert alert-warning d-flex align-items-start mt-3" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+            <div>
+              <strong>Regla de oro:</strong> ningún desarrollador puede inventar un ID
+              directamente en el código. Si necesitas un identificador nuevo, primero lo
+              registras en la hoja, lo socializas con el equipo y <em>luego</em> lo usas.
+              Un ID que no está en el contrato no existe.
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================
+             SECCIÓN 3 — ESTÁNDARES DE CÓDIGO
+             =================================================== -->
+        <section id="estandares" class="mb-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="section-num">3</span>
+            <h2 class="fw-bold mb-0">Estándares de código obligatorios</h2>
+          </div>
+          <p class="text-secondary">Definidos por el Tech Lead. No son sugerencias.</p>
+
+          <!-- 3.1 Librerías -->
+          <h5 class="fw-semibold mt-4">3.1 · Librerías permitidas</h5>
           <ul>
-            <li><strong>Maquetar la vista principal</strong>: tablas, dashboard, encabezados.</li>
-            <li><strong>Estructurar el sidebar/drawer</strong> en el HTML, oculto por defecto.</li>
-            <li><strong>Aplicar rigurosamente los IDs</strong> del diccionario en cada elemento.</li>
-            <li>Declarar el <strong>array global</strong> con datos quemados.</li>
-            <li>Programar <strong><code>renderizarTabla(array)</code></strong>, que dibuja los datos y crea los botones con <code>data-id</code>.</li>
+            <li>
+              <strong>Bootstrap 5.3</strong> para toda la maquetación, grillas y componentes.
+              No se escribe CSS a mano salvo casos puntuales justificados (ej. una animación
+              que Bootstrap no cubre).
+            </li>
+            <li>
+              <strong>SweetAlert2</strong> para <em>todas</em> las notificaciones del sistema:
+              éxito, error y validaciones. Queda <strong>prohibido</strong> usar el
+              <code>alert()</code> nativo del navegador.
+            </li>
           </ul>
-        </div>
-        <div class="resp f">
-          <div class="resp-head">
-            <span class="chip f"><span class="chip-dot"></span> Funcionalidad</span>
-            <h3>Capa de lógica</h3>
+
+          <!-- 3.2 Manejo del DOM -->
+          <h5 class="fw-semibold mt-4">3.2 · Captura del DOM</h5>
+          <p>
+            Los elementos se capturan <strong>una sola vez, al inicio del archivo</strong>,
+            guardándolos en constantes cuyo nombre coincide exactamente con el ID del contrato.
+            Así evitamos repetir <code>getElementById</code> por todo el código.
+          </p>
+
+          <div class="code-card mb-4">
+            <div class="code-card__header">
+              <span><i class="bi bi-filetype-js me-1"></i> app.js — captura del DOM</span>
+              <button class="btn-copy" onclick="copiarCodigo(this)">
+                <i class="bi bi-clipboard"></i> Copiar
+              </button>
+            </div>
+            <pre><code>// Diccionario de IDs capturado al inicio del archivo
+const VET_NOMBRE_INPUT       = document.getElementById("VET_NOMBRE_INPUT");
+const VET_ESPECIALIDAD_INPUT = document.getElementById("VET_ESPECIALIDAD_INPUT");
+const VET_TELEFONO_INPUT     = document.getElementById("VET_TELEFONO_INPUT");
+const VET_TABLA_BODY         = document.getElementById("VET_TABLA_BODY");
+const VET_EMPTY_STATE        = document.getElementById("VET_EMPTY_STATE");
+const VET_GUARDAR_BTN        = document.getElementById("VET_GUARDAR_BTN");</code></pre>
           </div>
-          <ul>
-            <li><strong>Capturar eventos</strong>: abrir/cerrar el sidebar, clics de la tabla.</li>
-            <li><strong>Leer los inputs</strong> usando el diccionario de IDs.</li>
-            <li><strong>Validar</strong> los datos antes de guardar.</li>
-            <li><strong>Construir el objeto</strong> y mutar el array: <code>push</code> / update / delete.</li>
-            <li><strong>Invocar <code>renderizarTabla()</code></strong> para refrescar la vista.</li>
-          </ul>
-        </div>
-      </div>
 
-      <h3><span class="chip d"><span class="chip-dot"></span> Diseño</span> &nbsp;<code>renderizarTabla(array)</code></h3>
-      <p>Recibe el array como parámetro y reconstruye el cuerpo de la tabla. Funcionalidad la llamará tras cada cambio.</p>
-      <div class="code" data-lang="js">
-<pre><code class="lang-js">function renderizarTabla(lista) {
-  const tbody = document.getElementById(VET_IDS.TABLA_BODY);
-  tbody.innerHTML = "";
+          <!-- 3.3 Renderizado dinámico -->
+          <h5 class="fw-semibold mt-4">3.3 · Renderizado dinámico de tablas</h5>
+          <p>
+            El render de cualquier tabla sigue siempre el mismo patrón: se
+            <strong>limpia el contenedor</strong> con <code>innerHTML = ""</code>, se
+            <strong>itera el array global con un <code>forEach</code></strong> y se inyecta el
+            HTML de cada fila con <strong>Template Literals</strong> usando <code>innerHTML +=</code>.
+          </p>
 
-  lista.forEach((item, i) =&gt; {
-    const fila = document.createElement("tr");
-    fila.innerHTML = `
-      &lt;td&gt;${i + 1}&lt;/td&gt;
-      &lt;td&gt;${item.nombre}&lt;/td&gt;
-      &lt;td&gt;${item.especialidad}&lt;/td&gt;
-      &lt;td&gt;${item.licencia}&lt;/td&gt;
-      &lt;td&gt;${item.telefono}&lt;/td&gt;
-      &lt;td&gt;
-        &lt;button class="accion" data-accion="editar"   data-id="${item.id}"&gt;Editar&lt;/button&gt;
-        &lt;button class="accion" data-accion="eliminar" data-id="${item.id}"&gt;Eliminar&lt;/button&gt;
-      &lt;/td&gt;`;
-    tbody.appendChild(fila);
+          <div class="code-card mb-4">
+            <div class="code-card__header">
+              <span><i class="bi bi-filetype-js me-1"></i> app.js — función de renderizado</span>
+              <button class="btn-copy" onclick="copiarCodigo(this)">
+                <i class="bi bi-clipboard"></i> Copiar
+              </button>
+            </div>
+            <pre><code>let veterinarios = []; // Array global (fuente de datos en memoria)
+
+function mostrarVeterinarios() {
+  // 1) Limpiamos SIEMPRE el contenedor antes de redibujar
+  VET_TABLA_BODY.innerHTML = "";
+
+  // 2) Estado vacío (ver sección 5)
+  if (veterinarios.length === 0) {
+    VET_EMPTY_STATE.classList.remove("d-none");
+    return;
+  }
+  VET_EMPTY_STATE.classList.add("d-none");
+
+  // 3) Iteramos el array e inyectamos cada fila con Template Literals
+  veterinarios.forEach((vet, index) =&gt; {
+    VET_TABLA_BODY.innerHTML += `
+      &lt;tr&gt;
+        &lt;td&gt;${index + 1}&lt;/td&gt;
+        &lt;td&gt;${vet.nombre}&lt;/td&gt;
+        &lt;td&gt;${vet.especialidad}&lt;/td&gt;
+        &lt;td&gt;${vet.telefono}&lt;/td&gt;
+        &lt;td&gt;
+          &lt;button class="btn btn-sm btn-warning"
+                  onclick="prepararEdicion(${index})"&gt;Editar&lt;/button&gt;
+          &lt;button class="btn btn-sm btn-danger"
+                  onclick="eliminarVeterinario(${index})"&gt;Eliminar&lt;/button&gt;
+        &lt;/td&gt;
+      &lt;/tr&gt;
+    `;
   });
-}
+}</code></pre>
+          </div>
 
-renderizarTabla(veterinarios); // primer pintado con los datos quemados</code></pre>
-      </div>
+          <!-- 3.4 Eventos de acción -->
+          <h5 class="fw-semibold mt-4">3.4 · Eventos de acción en tablas</h5>
+          <p>
+            Los botones <strong>Editar</strong> y <strong>Eliminar</strong> que se crean
+            dinámicamente dentro de la tabla <strong>deben usar eventos en línea</strong>
+            (<code>onclick</code>) apuntando al <strong>índice del array</strong>. El índice
+            que entrega el <code>forEach</code> es la llave directa al registro.
+          </p>
 
-      <h3><span class="chip f"><span class="chip-dot"></span> Funcionalidad</span> &nbsp;ciclo completo</h3>
-      <p>Engancha eventos, lee por el diccionario, muta el array y refresca. Nota cómo distingue el ID del elemento del ID del objeto.</p>
-      <div class="code" data-lang="js">
-<pre><code class="lang-js">// Abrir el sidebar (evento sobre el ID del ELEMENTO)
-document.getElementById(VET_IDS.BTN_AGREGAR)
-  .addEventListener("click", () =&gt; {
-    document.getElementById(VET_IDS.DRAWER).classList.add("open");
-  });
+          <div class="code-card mb-3">
+            <div class="code-card__header">
+              <span><i class="bi bi-filetype-html me-1"></i> Patrón obligatorio del botón</span>
+              <button class="btn-copy" onclick="copiarCodigo(this)">
+                <i class="bi bi-clipboard"></i> Copiar
+              </button>
+            </div>
+            <pre><code>&lt;button onclick="eliminarRegistro(${index})"&gt;Eliminar&lt;/button&gt;</code></pre>
+          </div>
 
-// Guardar: leer inputs -&gt; validar -&gt; construir objeto -&gt; push -&gt; refrescar
-document.getElementById(VET_IDS.FORM).addEventListener("submit", (e) =&gt; {
-  e.preventDefault();
-  const form = e.target;
-  if (!form.checkValidity()) { form.reportValidity(); return; }
+          <div class="alert alert-info d-flex align-items-start" role="alert">
+            <i class="bi bi-lightbulb-fill me-2 fs-5"></i>
+            <div>
+              <strong>Nota del Tech Lead:</strong> mantenemos los eventos en línea por su
+              simplicidad y por la trazabilidad directa al índice. Como el <code>index</code> se
+              inyecta dentro de un Template Literal, asegúrate de que la fuente de los datos sea
+              de confianza para evitar inyección de HTML.
+            </div>
+          </div>
+        </section>
 
-  const nuevo = {
-    id: Math.max(0, ...veterinarios.map(v =&gt; v.id)) + 1,   // ID del OBJETO
-    nombre:       document.getElementById(VET_IDS.INPUT_NOMBRE).value.trim(),
-    especialidad: document.getElementById(VET_IDS.SELECT_ESPECIALIDAD).value,
-    licencia:     document.getElementById(VET_IDS.INPUT_LICENCIA).value.trim(),
-    telefono:     document.getElementById(VET_IDS.INPUT_TELEFONO).value.trim()
-  };
+        <!-- ===================================================
+             SECCIÓN 4 — ROLES Y RESPONSABILIDADES
+             =================================================== -->
+        <section id="roles" class="mb-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="section-num">4</span>
+            <h2 class="fw-bold mb-0">Roles y responsabilidades por módulo</h2>
+          </div>
 
-  veterinarios.push(nuevo);        // muta el array global
-  renderizarTabla(veterinarios);   // refresca la vista (función del Diseño)
-});
+          <p>
+            Para cada módulo nuevo, el trabajo se reparte así. Respetar estos límites es lo que
+            permite que ambas personas avancen al mismo tiempo sin bloquearse.
+          </p>
 
-// Editar / eliminar por delegación (lee el ID del OBJETO desde data-id)
-document.getElementById(VET_IDS.TABLA_BODY).addEventListener("click", (e) =&gt; {
-  const btn = e.target.closest(".accion");
-  if (!btn) return;
-  const id = Number(btn.dataset.id);
-  if (btn.dataset.accion === "eliminar") {
-    veterinarios = veterinarios.filter(v =&gt; v.id !== id);
-    renderizarTabla(veterinarios);
+          <div class="row g-4">
+            <!-- Rol Diseño -->
+            <div class="col-lg-6">
+              <div class="card h-100 shadow-sm">
+                <div class="card-header bg-primary text-white fw-semibold">
+                  <i class="bi bi-palette2 me-2"></i>Desarrollador del Diseño
+                </div>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item">Maqueta la vista completa del módulo con Bootstrap.</li>
+                  <li class="list-group-item">Construye los <strong>Sidebars / Drawers ocultos</strong> que contienen los formularios.</li>
+                  <li class="list-group-item">Coloca los <strong>IDs exactos</strong> tomados del contrato, sin inventar ninguno.</li>
+                  <li class="list-group-item">Deja el <strong>contenedor de la tabla vacío</strong> (sin filas) listo para recibir datos.</li>
+                  <li class="list-group-item">Prepara el contenedor del <strong>estado vacío</strong> (oculto con <code>d-none</code>).</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Rol Funcionalidad -->
+            <div class="col-lg-6">
+              <div class="card h-100 shadow-sm">
+                <div class="card-header bg-success text-white fw-semibold">
+                  <i class="bi bi-gear-wide-connected me-2"></i>Desarrollador de Funcionalidad
+                </div>
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item">Captura los elementos del DOM en constantes (sección 3.2).</li>
+                  <li class="list-group-item"><strong>Lee los inputs</strong> a partir de los IDs del contrato.</li>
+                  <li class="list-group-item"><strong>Valida</strong> los datos y avisa con <strong>SweetAlert2</strong>.</li>
+                  <li class="list-group-item"><strong>Construye el objeto</strong> y hace <code>push</code> al array global.</li>
+                  <li class="list-group-item">Manda a llamar a la <strong>función de renderizado</strong> para refrescar la tabla.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="fw-semibold mt-4">Ejemplo del flujo de "Agregar" (capa de Funcionalidad)</h6>
+          <div class="code-card">
+            <div class="code-card__header">
+              <span><i class="bi bi-filetype-js me-1"></i> app.js — agregar registro</span>
+              <button class="btn-copy" onclick="copiarCodigo(this)">
+                <i class="bi bi-clipboard"></i> Copiar
+              </button>
+            </div>
+            <pre><code>function agregarVeterinario() {
+  // 1) Leer los inputs usando las constantes del contrato
+  const nombre       = VET_NOMBRE_INPUT.value.trim();
+  const especialidad = VET_ESPECIALIDAD_INPUT.value.trim();
+  const telefono     = VET_TELEFONO_INPUT.value.trim();
+
+  // 2) Validar con SweetAlert2 (nunca alert nativo)
+  if (nombre === "" || especialidad === "" || telefono === "") {
+    Swal.fire({
+      icon: "warning",
+      title: "Campos incompletos",
+      text: "Todos los campos son obligatorios."
+    });
+    return;
   }
-});</code></pre>
-      </div>
-    </section>
 
-    <!-- ---------------- 05 · ESCALABILIDAD ---------------- -->
-    <section id="escalabilidad">
-      <p class="eyebrow">05 — Crecer</p>
-      <h2>Escalabilidad del modelo</h2>
-      <p>
-        Lo valioso de este método es que <strong>no cambia entre módulos</strong>. Para pasar
-        de Veterinarios a Mascotas, Citas o Inventario solo se sustituyen dos cosas:
-        el <strong>prefijo del módulo</strong> en los IDs y los <strong>campos del objeto</strong>.
-        La estructura de roles, el contrato y <code>renderizarTabla()</code> son idénticos.
-      </p>
+  // 3) Construir el objeto y hacer push al array global
+  veterinarios.push({ nombre, especialidad, telefono });
 
-      <div class="table-scroll">
-        <table class="dict">
-          <thead><tr><th>Módulo</th><th>Prefijo</th><th>Campos del objeto</th><th>ID de ejemplo</th></tr></thead>
-          <tbody>
-            <tr><td>Veterinarios</td><td><code>VET</code></td><td class="muted">id, nombre, especialidad, licencia, telefono</td><td><code>VET_BTN_AGREGAR</code></td></tr>
-            <tr><td>Mascotas</td><td><code>MASCOTAS</code></td><td class="muted">id, nombre, especie, raza, edad, duenoId</td><td><code>MASCOTAS_BTN_AGREGAR</code></td></tr>
-            <tr><td>Citas</td><td><code>CITAS</code></td><td class="muted">id, fecha, mascotaId, vetId, motivo</td><td><code>CITAS_BTN_AGREGAR</code></td></tr>
-            <tr><td>Inventario</td><td><code>INV</code></td><td class="muted">id, producto, stock, precio, categoria</td><td><code>INV_BTN_AGREGAR</code></td></tr>
-          </tbody>
-        </table>
-      </div>
+  // 4) Notificar y volver a renderizar
+  Swal.fire({ icon: "success", title: "Registro agregado" });
+  mostrarVeterinarios();
+}</code></pre>
+          </div>
+        </section>
 
-      <h3>El mismo patrón, otro módulo</h3>
-      <p>Así se ve el arranque del módulo de Mascotas. Nota que es el mismo esqueleto: diccionario + array quemado.</p>
-      <div class="code" data-lang="js">
-<pre><code class="lang-js">// Diccionario del módulo Mascotas · mismo patrón, otro prefijo
-const MASCOTAS_IDS = {
-  BTN_AGREGAR:    "MASCOTAS_BTN_AGREGAR",
-  TABLA_BODY:     "MASCOTAS_TABLA_BODY",
-  DRAWER:         "MASCOTAS_DRAWER",
-  FORM:           "MASCOTAS_FORM",
-  INPUT_NOMBRE:   "MASCOTAS_INPUT_NOMBRE",
-  SELECT_ESPECIE: "MASCOTAS_SELECT_ESPECIE",
-  INPUT_RAZA:     "MASCOTAS_INPUT_RAZA",
-  INPUT_EDAD:     "MASCOTAS_INPUT_EDAD"
-};
+        <!-- ===================================================
+             SECCIÓN 5 — ESTADOS VACÍOS
+             =================================================== -->
+        <section id="empty-states" class="mb-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="section-num">5</span>
+            <h2 class="fw-bold mb-0">Estados vacíos (Empty States)</h2>
+          </div>
 
-// Array quemado con los campos de la BD de Mascotas
-let mascotas = [
-  { id: 1, nombre: "Firulais", especie: "Perro", raza: "Labrador", edad: 3, duenoId: 11 },
-  { id: 2, nombre: "Michi",    especie: "Gato",  raza: "Siamés",   edad: 2, duenoId: 12 }
-];
+          <p>
+            Una tabla sin filas se ve como un error. Por eso, la función de renderizado siempre
+            debe evaluar primero si el array global está vacío con
+            <code>array.length === 0</code>. Si lo está, en lugar de mostrar una tabla en blanco,
+            se muestra un mensaje claro de <strong>"No hay registros"</strong>.
+          </p>
 
-// renderizarTabla(array) y el ciclo de Funcionalidad funcionan igual:
-// solo cambian los nombres de las columnas que se pintan.
-renderizarTabla(mascotas);</code></pre>
-      </div>
+          <h6 class="fw-semibold mt-4">Marcado que prepara la capa de Diseño</h6>
+          <div class="code-card mb-4">
+            <div class="code-card__header">
+              <span><i class="bi bi-filetype-html me-1"></i> index.html</span>
+              <button class="btn-copy" onclick="copiarCodigo(this)">
+                <i class="bi bi-clipboard"></i> Copiar
+              </button>
+            </div>
+            <pre><code>&lt;!-- Cuerpo de la tabla: lo rellena la capa de Funcionalidad --&gt;
+&lt;tbody id="VET_TABLA_BODY"&gt;&lt;/tbody&gt;
 
-      <div class="callout">
-        <strong>Checklist para arrancar un módulo nuevo:</strong> (1) elige el prefijo, (2)
-        define los campos del objeto, (3) publica el Diccionario de IDs, (4) Diseño maqueta y
-        escribe <code>renderizarTabla()</code>, (5) Funcionalidad engancha eventos contra el
-        diccionario. Cinco pasos, siempre los mismos.
-      </div>
+&lt;!-- Estado vacío: oculto por defecto con la clase d-none --&gt;
+&lt;div id="VET_EMPTY_STATE" class="text-center py-5 d-none"&gt;
+  &lt;i class="bi bi-inbox display-4 text-secondary"&gt;&lt;/i&gt;
+  &lt;h5 class="text-muted mt-2"&gt;No hay registros para mostrar&lt;/h5&gt;
+&lt;/div&gt;</code></pre>
+          </div>
 
-      <div class="doc-foot">
-        VetPanel · Guía Estándar de Desarrollo — documento de referencia para todo el equipo.
-        Aplica a cada módulo presente y futuro. Mantener sincronizado ante cualquier cambio de convención.
-      </div>
-    </section>
+          <h6 class="fw-semibold">Lógica que aplica la capa de Funcionalidad</h6>
+          <div class="code-card mb-4">
+            <div class="code-card__header">
+              <span><i class="bi bi-filetype-js me-1"></i> app.js — evaluación del estado vacío</span>
+              <button class="btn-copy" onclick="copiarCodigo(this)">
+                <i class="bi bi-clipboard"></i> Copiar
+              </button>
+            </div>
+            <pre><code>function mostrarVeterinarios() {
+  VET_TABLA_BODY.innerHTML = "";
 
-  </main>
-</div>
-
-<script>
-/* ============================================================
-   RESALTADO DE SINTAXIS · tokenizer de una sola pasada
-   ============================================================ */
-function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
-
-function highlightJS(src){
-  const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(const|let|var|function|return|if|else|for|while|new|true|false|null|push|filter|map|forEach|document|getElementById|addEventListener|createElement|appendChild|classList|dataset|Number|Math)\b|\b(\d+)\b/g;
-  let out="",last=0,m;
-  while((m=re.exec(src))){
-    out+=esc(src.slice(last,m.index));
-    if(m[1])       out+='<span class="tok-c">'+esc(m[1])+'</span>';
-    else if(m[2])  out+='<span class="tok-s">'+esc(m[2])+'</span>';
-    else if(m[3])  out+='<span class="tok-k">'+esc(m[3])+'</span>';
-    else if(m[4])  out+='<span class="tok-n">'+esc(m[4])+'</span>';
-    last=re.lastIndex;
+  // Si el array está vacío: mostrar mensaje y NO dibujar la tabla
+  if (veterinarios.length === 0) {
+    VET_EMPTY_STATE.classList.remove("d-none");
+    return; // Cortamos aquí
   }
-  out+=esc(src.slice(last));
-  return out;
-}
 
-function highlightHTML(src){
-  // Escapamos PRIMERO (< -> &lt;, > -> &gt;) y luego tokenizamos sobre el
-  // texto ya escapado. Así la expresión regular nunca contiene < ni > crudos,
-  // que dentro de un <script> en HTML pueden causar errores de parseo.
-  const e=esc(src);
-  const re=/(&lt;!--[\s\S]*?--&gt;)|(&lt;\/?)([a-zA-Z][\w-]*)|(\s[\w:-]+)(=)("[^"]*")|(\/?&gt;)/g;
-  let out="",last=0,m;
-  while((m=re.exec(e))){
-    out+=e.slice(last,m.index);
-    if(m[1])                                    out+='<span class="tok-c">'+m[1]+'</span>';
-    else if(m[2]!==undefined&&m[3]!==undefined) out+=m[2]+'<span class="tok-t">'+m[3]+'</span>';
-    else if(m[4]!==undefined)                   out+='<span class="tok-a">'+m[4]+'</span><span class="tok-o">'+m[5]+'</span><span class="tok-s">'+m[6]+'</span>';
-    else if(m[7])                               out+='<span class="tok-o">'+m[7]+'</span>';
-    last=re.lastIndex;
-  }
-  out+=e.slice(last);
-  return out;
-}
+  // Si hay datos: ocultar el estado vacío y continuar con el forEach
+  VET_EMPTY_STATE.classList.add("d-none");
+  // ... forEach de renderizado ...
+}</code></pre>
+          </div>
 
-document.querySelectorAll("pre code").forEach(code=>{
-  const raw=code.textContent;
-  const isHTML=code.classList.contains("lang-html");
-  code.innerHTML=isHTML?highlightHTML(raw):highlightJS(raw);
+          <p class="mb-0 text-muted">
+            <i class="bi bi-check2-circle text-success me-1"></i>
+            Vista previa de cómo luce el estado vacío para el usuario final:
+          </p>
+          <div class="border rounded text-center py-5 mt-2 bg-white">
+            <i class="bi bi-inbox display-4 text-secondary"></i>
+            <h5 class="text-muted mt-2">No hay registros para mostrar</h5>
+          </div>
+        </section>
 
-  const block=code.closest(".code");
-  if(block&&!block.querySelector(".code-head")){
-    const lang=block.dataset.lang||"code";
-    const head=document.createElement("div");
-    head.className="code-head";
-    head.innerHTML='<span class="code-lang">'+lang+'</span>';
-    const btn=document.createElement("button");
-    btn.className="code-copy";btn.textContent="Copiar";
-    btn.addEventListener("click",()=>{
-      navigator.clipboard.writeText(raw).then(()=>{
-        btn.textContent="¡Copiado!";btn.classList.add("done");
-        setTimeout(()=>{btn.textContent="Copiar";btn.classList.remove("done");},1600);
+        <!-- ---- Pie ---- -->
+        <footer class="border-top pt-4 mt-5 text-muted small">
+          <p class="mb-0">
+            Guía Estándar de Desarrollo — Equipo Frontend ·
+            &copy; <span id="FOOTER_YEAR"></span>. Documento de uso interno.
+          </p>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCRIPTS
+       ============================================================ -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <script>
+    /* ============================================================
+       JS de la propia página (predica con el ejemplo: captura el DOM
+       en constantes al inicio y usa SweetAlert2 para notificar).
+       ============================================================ */
+
+    // --- Captura del DOM al inicio ---
+    const FOOTER_YEAR = document.getElementById("FOOTER_YEAR");
+    const SIDEBAR_MENU = document.getElementById("sidebarMenu");
+
+    // Año dinámico en el pie
+    FOOTER_YEAR.textContent = new Date().getFullYear();
+
+    // --- Toast reutilizable de SweetAlert2 ---
+    const Toast = Swal.mixin({
+      toast: true,
+      position: "top-end",
+      showConfirmButton: false,
+      timer: 1600,
+      timerProgressBar: true,
+    });
+
+    /* Copia al portapapeles el código de la tarjeta donde está el botón
+       y confirma con un Toast (mismo estándar de notificaciones del equipo). */
+    function copiarCodigo(boton) {
+      const codigo = boton.closest(".code-card").querySelector("code").innerText;
+      navigator.clipboard.writeText(codigo)
+        .then(() => Toast.fire({ icon: "success", title: "Código copiado" }))
+        .catch(() => Toast.fire({ icon: "error", title: "No se pudo copiar" }));
+    }
+
+    /* En móvil, al tocar un enlace del menú cerramos el panel offcanvas */
+    document.querySelectorAll("#docNav .nav-link").forEach((enlace) => {
+      enlace.addEventListener("click", () => {
+        const instancia = bootstrap.Offcanvas.getInstance(SIDEBAR_MENU);
+        if (instancia) instancia.hide();
       });
     });
-    head.appendChild(btn);
-    block.insertBefore(head,block.firstChild);
-  }
-});
-
-/* ============================================================
-   SCROLL-SPY · resalta la sección activa
-   ============================================================ */
-const links=[...document.querySelectorAll(".nav-link")];
-const map={};
-links.forEach(l=>{map[l.getAttribute("href").slice(1)]=l;});
-const obs=new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      links.forEach(l=>l.classList.remove("active"));
-      const link=map[e.target.id];
-      if(link){link.classList.add("active");link.scrollIntoView({block:"nearest",inline:"nearest"});}
-    }
-  });
-},{rootMargin:"-45% 0px -50% 0px",threshold:0});
-document.querySelectorAll("main section").forEach(s=>obs.observe(s));
-</script>
+  </script>
 </body>
 </html>
